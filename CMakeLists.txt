@@ -138,7 +138,15 @@ if (CUDA_FOUND)
   endif(NOT CMAKE_CUDA_ARCHITECTURES)
 
   # for cuda_add_library
-  cuda_select_nvcc_arch_flags(CUDA_ARCH_FLAGS ${CMAKE_CUDA_ARCHITECTURES})
+  # Filter out arch 12.0 (Blackwell) before calling cuda_select_nvcc_arch_flags,
+  # which is from the legacy FindCUDA module and does not recognize it.
+  set(_CUDA_ARCHS_FOR_SELECT ${CMAKE_CUDA_ARCHITECTURES})
+  list(REMOVE_ITEM _CUDA_ARCHS_FOR_SELECT 12.0 120)
+  if(_CUDA_ARCHS_FOR_SELECT)
+    cuda_select_nvcc_arch_flags(CUDA_ARCH_FLAGS ${_CUDA_ARCHS_FOR_SELECT})
+  else()
+    set(CUDA_ARCH_FLAGS "")
+  endif()
   message(STATUS "CUDA_ARCH_FLAGS: ${CUDA_ARCH_FLAGS}")
 
   # Manually add support for compute capability 12.0 (Blackwell)
